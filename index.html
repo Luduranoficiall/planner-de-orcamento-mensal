@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Planner de Orçamento Mensal da Luduranoficiall. Tetos por categoria, planejado contra realizado, alertas e sobra do mês, com dados salvos no seu aparelho.">
+<title>Planner de Orçamento Mensal | Luduranoficiall</title>
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/core.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o planner</a>
+<header class="hero">
+  <p class="brand">Luduranoficiall</p>
+  <h1>Planner de Orçamento Mensal</h1>
+  <p class="lead">Eu monto o seu mês antes de o dinheiro sair: você informa a renda, coloca um teto em cada categoria e registra o que realmente gastou. Eu mostro onde ainda cabe gasto, onde o teto estourou e quanto sobra ou falta.</p>
+  <p class="price">a partir de R$ 67 <span>a partir de US$ 14 · a partir de € 12</span></p>
+  <p class="note">Sem cadastro e sem servidor. Os dados ficam no armazenamento local deste navegador, sem criptografia prometida e sem envio para mim. Faça a exportação em CSV para guardar uma cópia sua.</p>
+</header>
+
+<main id="conteudo">
+  <section class="panel controls" aria-labelledby="mes-titulo">
+    <div>
+      <h2 id="mes-titulo">Mês do planejamento</h2>
+      <label for="month">Mês e ano</label>
+      <div class="row">
+        <button type="button" id="prevMonth" aria-label="Abrir o mês anterior">Anterior</button>
+        <input type="month" id="month" required>
+        <button type="button" id="nextMonth" aria-label="Abrir o mês seguinte">Seguinte</button>
+      </div>
+    </div>
+    <form id="incomeForm">
+      <label for="income">Renda do mês, em reais</label>
+      <div class="row">
+        <input id="income" inputmode="decimal" autocomplete="off" placeholder="Exemplo: 4.500,00" required>
+        <button class="primary" type="submit">Salvar renda</button>
+      </div>
+      <button type="button" id="copyPrevious" class="wide">Copiar renda e tetos do mês anterior</button>
+    </form>
+  </section>
+
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+
+  <section aria-labelledby="resumo-titulo">
+    <h2 id="resumo-titulo">Resumo de <span id="monthLabel"></span></h2>
+    <div class="cards" id="cards"></div>
+    <div id="alerts" aria-live="polite"></div>
+  </section>
+
+  <section class="grid">
+    <form class="panel no-print" id="limitForm">
+      <h2>Teto por categoria</h2>
+      <p>Escolha a categoria e informe quanto ela pode consumir no mês. Valor zero remove o teto.</p>
+      <label for="limitCategory">Categoria</label>
+      <select id="limitCategory" required></select>
+      <label for="limitAmount">Teto planejado, em reais</label>
+      <input id="limitAmount" inputmode="decimal" autocomplete="off" placeholder="Exemplo: 900,00" required>
+      <button class="primary wide" type="submit">Salvar teto</button>
+    </form>
+
+    <form class="panel no-print" id="entryForm">
+      <h2 id="entryTitle">Lançar gasto realizado</h2>
+      <input type="hidden" id="entryId">
+      <label for="description">Descrição</label>
+      <input id="description" maxlength="80" autocomplete="off" placeholder="Exemplo: mercado da semana" required>
+      <label for="category">Categoria</label>
+      <select id="category" required></select>
+      <div class="two">
+        <div><label for="amount">Valor, em reais</label><input id="amount" inputmode="decimal" autocomplete="off" placeholder="250,00" required></div>
+        <div><label for="date">Data</label><input id="date" type="date" required></div>
+      </div>
+      <div class="row">
+        <button class="primary" type="submit" id="entrySubmit">Adicionar gasto</button>
+        <button type="button" id="cancelEdit" hidden>Cancelar edição</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="comparativo-titulo">
+    <div class="section-head">
+      <div><h2 id="comparativo-titulo">Planejado contra realizado</h2><p>A barra mostra quanto do teto já foi usado. Acima de 80 por cento eu aviso; acima do teto, a categoria entra em alerta.</p></div>
+      <div class="actions no-print">
+        <button type="button" id="downloadCsv">Baixar CSV</button>
+        <button type="button" id="printPdf">Imprimir ou salvar em PDF</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Categoria</th><th scope="col">Planejado</th><th scope="col">Realizado</th><th scope="col">Diferença</th><th scope="col">Uso do teto</th><th scope="col">Situação</th></tr></thead>
+      <tbody id="categoryRows"></tbody>
+      <tfoot id="categoryTotal"></tfoot>
+    </table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="lancamentos-titulo">
+    <h2 id="lancamentos-titulo">Lançamentos realizados</h2>
+    <div id="entries"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Eu sou Lucas Duran, fundador da Luduranoficiall. Empresa de São José dos Campos, 100% home office, atendendo todo o Brasil. CNPJ 65.222.435/0001-26.</p>
+  <p>Quer este planner ajustado para a sua rotina ou para a sua empresa? Fale comigo em um toque: <a href="https://wa.me/5512996262600" target="_blank" rel="noopener noreferrer">https://wa.me/5512996262600</a>. Atendimento humano de segunda a sexta, das 9h às 17h, horário de Brasília.</p>
+</footer>
+<a class="whatsapp no-print" href="https://wa.me/5512996262600" target="_blank" rel="noopener noreferrer" aria-label="Falar com Lucas Duran no WhatsApp">WhatsApp</a>
+</body>
+</html>
